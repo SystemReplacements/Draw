@@ -1,0 +1,13 @@
+<p>A drawing app with the controls where you expect them on a phone: tools along the bottom, brush size and opacity as tall sliders on the side with the eyedropper between them, and the tool's own options on top.</p>
+<ul>
+<li>Brushes: pen, pencil, marker, soft brush, airbrush and calligraphy, each with its own size and opacity; the eraser can use any of them</li>
+<li>Stabilizer for steady lines, and pen pressure with a stylus</li>
+<li>Layers: add, duplicate, merge, reorder, hide, opacity, blend modes, lock transparency, add a picture as a layer</li>
+<li>Fill with tolerance, on one layer or looking at all of them</li>
+<li>Two fingers move, zoom and turn the canvas; tap with two fingers to undo and three to redo</li>
+<li>Undo and redo, plus mirror the view to check your drawing</li>
+<li>Canvas sizes from your screen to A4 and your own, on white or transparent paper</li>
+<li>Saves by itself; export as PNG to Pictures/Paint</li>
+</ul>
+<p>Part of <a href="https://github.com/systemreplacements/SystemReplacements">System Replacements</a>: simple, open source replacements for the system apps, made for the Redmi Note 13 4G (HyperOS), Realme 8 and Lenovo Tab P11, and useful on any Android 8+ phone.</p>
+<p>No ads, no tracking, no account.</p>

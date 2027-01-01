@@ -1,0 +1,2 @@
+1.0.0 · 1 Jan 2027
+First version: brushes, layers, fill, eyedropper, stabilizer, undo and redo, and saving to Pictures.

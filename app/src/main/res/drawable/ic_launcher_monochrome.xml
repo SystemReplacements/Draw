@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White symbol for the adaptive icon; the background is the app color (values/sr_color.xml). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.72" android:scaleY="0.72" android:pivotX="54" android:pivotY="54">
+        <!-- A paintbrush laid diagonally: handle, ferrule and a pointed tip, with a drop of paint. -->
+        <path android:fillColor="#FFFFFF" android:pathData="M84.8,22.8 L79.2,17.2 L55.2,41.2 L60.8,46.8z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M61.2,49.2 L52.8,40.8 L44.8,48.8 L53.2,57.2z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M43.6,50 C36,54 28,64 22,84 C42,78 50,70 52,58.4z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M78,64 a9,9 0,1 0,0.01 0z" />
+    </group>
+</vector>

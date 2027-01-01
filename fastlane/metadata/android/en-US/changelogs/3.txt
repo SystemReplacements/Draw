@@ -1,0 +1,2 @@
+1.0.2 · 2 Jan 2027
+All drawings in the gallery are the same size squares.

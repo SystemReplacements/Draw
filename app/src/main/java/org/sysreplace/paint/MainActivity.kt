@@ -132,7 +132,7 @@ private fun Gallery(refresh: Int, onOpen: (String) -> Unit, onNew: (Painting) ->
     var deleting by remember { mutableStateOf<Work?>(null) }
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(tr("My drawings", "Moje rysunki")) }, actions = {
+            TopAppBar(title = { Text(tr("Your drawings", "Twoje rysunki")) }, actions = {
                 IconButton(onSettings) { Icon(Icons.Outlined.Settings, tr("Settings", "Ustawienia")) }
             })
         },
@@ -195,8 +195,9 @@ private fun Thumb(w: Work) {
     val img by produceState<ImageBitmap?>(null, w.id, w.modified) {
         value = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(w.thumb.path)?.asImageBitmap() }.getOrNull() }
     }
-    Box(Modifier.fillMaxWidth().aspectRatio((w.w.toFloat() / w.h).coerceIn(0.6f, 1.6f)).background(Color(0xFFE6E6E6)), contentAlignment = Alignment.Center) {
-        img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+    // Every drawing gets the same square, filled from its middle, so the gallery lines up whatever the sizes.
+    Box(Modifier.fillMaxWidth().aspectRatio(1f).background(Color(0xFFE6E6E6)), contentAlignment = Alignment.Center) {
+        img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     }
 }
 

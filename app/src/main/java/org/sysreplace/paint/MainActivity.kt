@@ -73,7 +73,6 @@ import org.sysreplace.common.SRActivity
 import org.sysreplace.common.SRAppTheme
 import org.sysreplace.common.SettingsScreen
 import org.sysreplace.common.SettingsSection
-import org.sysreplace.common.tr
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.max
@@ -96,15 +95,15 @@ private fun App() {
     var settings by rememberSaveable { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
     when {
-        settings -> SettingsScreen(tr("Paint", "Paint"), CHANGELOG, onBack = { settings = false },
-            dataSummary = tr("Deletes all your drawings and settings", "Usuwa wszystkie rysunki i ustawienia")) {
-            SettingsSection(tr("Drawing", "Rysowanie"), tr("Pen pressure, gestures, where the sliders are", "Nacisk rysika, gesty, położenie suwaków")) {
-                PrefSwitch("pt_pressure", true, tr("Pen pressure", "Nacisk rysika"),
-                    tr("With a stylus, pressing harder draws thicker lines", "Rysikiem: mocniejszy nacisk rysuje grubsze linie"))
-                PrefSwitch("pt_gestures", true, tr("Tap with two fingers to undo", "Stuknięcie dwoma palcami cofa"),
-                    tr("And with three fingers to redo", "A trzema palcami ponawia"))
-                PrefSwitch("pt_right", false, tr("Sliders on the right", "Suwaki po prawej"),
-                    tr("Size and opacity on the right edge, for drawing with the left hand", "Rozmiar i krycie przy prawej krawędzi, do rysowania lewą ręką"))
+        settings -> SettingsScreen("Paint", CHANGELOG, onBack = { settings = false },
+            dataSummary = "Deletes all your drawings and settings") {
+            SettingsSection("Drawing", "Pen pressure, gestures, where the sliders are") {
+                PrefSwitch("pt_pressure", true, "Pen pressure",
+                    "With a stylus, pressing harder draws thicker lines")
+                PrefSwitch("pt_gestures", true, "Tap with two fingers to undo",
+                    "And with three fingers to redo")
+                PrefSwitch("pt_right", false, "Sliders on the right",
+                    "Size and opacity on the right edge, for drawing with the left hand")
             }
         }
         openId != null -> {
@@ -112,7 +111,7 @@ private fun App() {
             val p by produceState(Works.open?.takeIf { it.id == id }, id) {
                 if (value == null) value = withContext(Dispatchers.IO) {
                     runCatching { Works.load(ctx, id) }.getOrNull()
-                }.also { Works.open = it; if (it == null) { toast(ctx, "Couldn't open the drawing", "Nie udało się otworzyć rysunku"); openId = null } }
+                }.also { Works.open = it; if (it == null) { toast(ctx, "Couldn't open the drawing"); openId = null } }
             }
             val painting = p
             if (painting == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -132,19 +131,19 @@ private fun Gallery(refresh: Int, onOpen: (String) -> Unit, onNew: (Painting) ->
     var deleting by remember { mutableStateOf<Work?>(null) }
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(tr("Your drawings", "Twoje rysunki")) }, actions = {
-                IconButton(onSettings) { Icon(Icons.Outlined.Settings, tr("Settings", "Ustawienia")) }
+            TopAppBar(title = { Text("Your drawings") }, actions = {
+                IconButton(onSettings) { Icon(Icons.Outlined.Settings, "Settings") }
             })
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { creating = true }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text(tr("New", "Nowy")) })
+            ExtendedFloatingActionButton(onClick = { creating = true }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text("New") })
         },
     ) { pad ->
         val list = works
         when {
             list == null -> Box(Modifier.padding(pad).fillMaxSize())
             list.isEmpty() -> Box(Modifier.padding(pad).fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                Text(tr("No drawings yet. Tap New to start one.", "Nie ma jeszcze rysunków. Stuknij Nowy, aby zacząć."),
+                Text("No drawings yet. Tap New to start one.",
                     style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.padding(pad).fillMaxSize(),
@@ -158,14 +157,14 @@ private fun Gallery(refresh: Int, onOpen: (String) -> Unit, onNew: (Painting) ->
                             Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                                 Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(w.modified)),
                                     style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                                Text("${w.w} × ${w.h} · " + tr("${w.layers} layers", "warstwy: ${w.layers}"),
+                                Text("${w.w} × ${w.h} · " + "${w.layers} layers",
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                             }
                         }
                         DropdownMenu(menu, { menu = false }) {
-                            DropdownMenuItem({ Text(tr("Open", "Otwórz")) }, { menu = false; onOpen(w.id) })
-                            DropdownMenuItem({ Text(tr("Duplicate", "Powiel")) }, { menu = false; Works.duplicate(ctx, w.id, onChanged) })
-                            DropdownMenuItem({ Text(tr("Delete", "Usuń")) }, { menu = false; deleting = w })
+                            DropdownMenuItem({ Text("Open") }, { menu = false; onOpen(w.id) })
+                            DropdownMenuItem({ Text("Duplicate") }, { menu = false; Works.duplicate(ctx, w.id, onChanged) })
+                            DropdownMenuItem({ Text("Delete") }, { menu = false; deleting = w })
                         }
                     }
                 }
@@ -176,16 +175,16 @@ private fun Gallery(refresh: Int, onOpen: (String) -> Unit, onNew: (Painting) ->
         creating = false
         // Room for a few layers and undo, or it's too big for this phone.
         val bytes = w.toLong() * h * 4
-        if (bytes * 4 > Runtime.getRuntime().maxMemory() * 0.7) toast(ctx, "Too big for this phone's memory", "Za duży na pamięć tego telefonu")
-        else onNew(Works.create(w, h, paper, if (isPl()) "Warstwa 1" else "Layer 1"))
+        if (bytes * 4 > Runtime.getRuntime().maxMemory() * 0.7) toast(ctx, "Too big for this phone's memory")
+        else onNew(Works.create(w, h, paper, "Layer 1"))
     }
     deleting?.let { w ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(tr("Delete this drawing?", "Usunąć ten rysunek?")) },
-            text = { Text(tr("It's deleted for good, with all its layers.", "Zostanie usunięty na zawsze, ze wszystkimi warstwami.")) },
-            confirmButton = { TextButton({ deleting = null; Works.delete(ctx, w.id, onChanged) }) { Text(tr("Delete", "Usuń")) } },
-            dismissButton = { TextButton({ deleting = null }) { Text(tr("Cancel", "Anuluj")) } },
+            title = { Text("Delete this drawing?") },
+            text = { Text("It's deleted for good, with all its layers.") },
+            confirmButton = { TextButton({ deleting = null; Works.delete(ctx, w.id, onChanged) }) { Text("Delete") } },
+            dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } },
         )
     }
 }
@@ -195,9 +194,10 @@ private fun Thumb(w: Work) {
     val img by produceState<ImageBitmap?>(null, w.id, w.modified) {
         value = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(w.thumb.path)?.asImageBitmap() }.getOrNull() }
     }
-    // Every drawing gets the same square, filled from its middle, so the gallery lines up whatever the sizes.
-    Box(Modifier.fillMaxWidth().aspectRatio(1f).background(Color(0xFFE6E6E6)), contentAlignment = Alignment.Center) {
-        img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    // Every drawing gets the same square so the gallery lines up; the whole drawing fits inside, with empty edges
+    // beside or above and below it when it isn't square.
+    Box(Modifier.fillMaxWidth().aspectRatio(1f).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+        img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
     }
 }
 
@@ -208,11 +208,11 @@ private fun NewDialog(onDismiss: () -> Unit, onCreate: (Int, Int, Int) -> Unit) 
     val dm = ctx.resources.displayMetrics
     val sw = min(dm.widthPixels, dm.heightPixels); val sh = max(dm.widthPixels, dm.heightPixels)
     val sizes = listOf(
-        Triple(tr("Screen size", "Rozmiar ekranu"), sw, sh),
-        Triple(tr("Square", "Kwadrat"), 2048, 2048),
-        Triple(tr("A4 paper (200 dpi)", "Kartka A4 (200 dpi)"), 1654, 2339),
-        Triple(tr("Wide (Full HD)", "Szeroki (Full HD)"), 1920, 1080),
-        Triple(tr("Small square", "Mały kwadrat"), 1000, 1000),
+        Triple("Screen size", sw, sh),
+        Triple("Square", 2048, 2048),
+        Triple("A4 paper (200 dpi)", 1654, 2339),
+        Triple("Wide (Full HD)", 1920, 1080),
+        Triple("Small square", 1000, 1000),
     )
     var pick by rememberSaveable { mutableIntStateOf(0) }
     var cw by rememberSaveable { mutableStateOf("1500") }
@@ -224,7 +224,7 @@ private fun NewDialog(onDismiss: () -> Unit, onCreate: (Int, Int, Int) -> Unit) 
     val ok = w in 16..4096 && h in 16..4096
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("New drawing", "Nowy rysunek")) },
+        title = { Text("New drawing") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 sizes.forEachIndexed { i, (name, sw2, sh2) ->
@@ -234,23 +234,23 @@ private fun NewDialog(onDismiss: () -> Unit, onCreate: (Int, Int, Int) -> Unit) 
                     }
                 }
                 Row(Modifier.fillMaxWidth().clickable { pick = sizes.size }, verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(custom, { pick = sizes.size }); Text(tr("Your own size", "Własny rozmiar"))
+                    RadioButton(custom, { pick = sizes.size }); Text("Your own size")
                 }
                 if (custom) Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(cw, { cw = it.filter(Char::isDigit).take(4) }, Modifier.width(96.dp), singleLine = true,
-                        label = { Text(tr("Width", "Szerokość")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                        label = { Text("Width") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                     Text("  ×  ")
                     OutlinedTextField(ch, { ch = it.filter(Char::isDigit).take(4) }, Modifier.width(96.dp), singleLine = true,
-                        label = { Text(tr("Height", "Wysokość")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                        label = { Text("Height") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 }
-                if (custom && !ok) Text(tr("16 to 4096 pixels each", "Od 16 do 4096 pikseli"), Modifier.padding(start = 12.dp, top = 4.dp),
+                if (custom && !ok) Text("16 to 4096 pixels each", Modifier.padding(start = 12.dp, top = 4.dp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 Row(Modifier.fillMaxWidth().clickable { clear = !clear }.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(clear, { clear = it }); Text(tr("Transparent background", "Przezroczyste tło"))
+                    Checkbox(clear, { clear = it }); Text("Transparent background")
                 }
             }
         },
-        confirmButton = { TextButton({ onCreate(w, h, if (clear) 0 else AColor.WHITE) }, enabled = ok) { Text(tr("Create", "Utwórz")) } },
-        dismissButton = { TextButton(onDismiss) { Text(tr("Cancel", "Anuluj")) } },
+        confirmButton = { TextButton({ onCreate(w, h, if (clear) 0 else AColor.WHITE) }, enabled = ok) { Text("Create") } },
+        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
     )
 }

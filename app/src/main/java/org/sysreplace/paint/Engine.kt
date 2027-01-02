@@ -27,14 +27,14 @@ import kotlin.random.Random
 // ------------------------------------------------------------------------------------------ layers
 
 /** How a layer mixes with the ones below it. Android 10+ only; older phones draw every layer as Normal. */
-enum class Blend(val id: String, val en: String, val pl: String) {
-    NORMAL("normal", "Normal", "Normalny"),
-    MULTIPLY("multiply", "Multiply", "Mnożenie"),
-    SCREEN("screen", "Screen", "Ekran"),
-    OVERLAY("overlay", "Overlay", "Nakładka"),
-    DARKEN("darken", "Darken", "Przyciemnianie"),
-    LIGHTEN("lighten", "Lighten", "Rozjaśnianie"),
-    ADD("add", "Add (glow)", "Dodawanie (blask)");
+enum class Blend(val id: String, val label: String) {
+    NORMAL("normal", "Normal"),
+    MULTIPLY("multiply", "Multiply"),
+    SCREEN("screen", "Screen"),
+    OVERLAY("overlay", "Overlay"),
+    DARKEN("darken", "Darken"),
+    LIGHTEN("lighten", "Lighten"),
+    ADD("add", "Add (glow)");
 
     companion object { fun of(id: String?) = entries.firstOrNull { it.id == id } ?: NORMAL }
 }
@@ -194,8 +194,8 @@ class Painting(val id: String, val w: Int, val h: Int) {
     fun blankLayer(name: String) = Layer(newId(), LayerProps(name), Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888))
 
     /** "Layer 3": the first number no layer uses yet. */
-    fun nextName(en: Boolean): String {
-        val base = if (en) "Layer" else "Warstwa"
+    fun nextName(): String {
+        val base = "Layer"
         var n = layers.size + 1
         while (layers.any { it.props.name == "$base $n" }) n++
         return "$base $n"
@@ -313,14 +313,14 @@ enum class Kind { LINE, DAB, NIB }
  * A brush: how a stroke is laid down. [spacing] is the gap between dabs as a part of the size, [flow]
  * how much each dab adds (a stroke never goes past its opacity, however much it overlaps itself).
  */
-enum class BrushType(val id: String, val en: String, val pl: String, val kind: Kind, val size: Float, val opacity: Float,
+enum class BrushType(val id: String, val label: String, val kind: Kind, val size: Float, val opacity: Float,
                      val spacing: Float = 0.1f, val flow: Float = 1f, val soft: Boolean = false, val grain: Boolean = false) {
-    PEN("pen", "Pen", "Pióro", Kind.LINE, 8f, 1f),
-    PENCIL("pencil", "Pencil", "Ołówek", Kind.DAB, 5f, 0.9f, spacing = 0.18f, flow = 0.55f, grain = true),
-    MARKER("marker", "Marker", "Marker", Kind.LINE, 30f, 0.5f),
-    SOFT("soft", "Soft brush", "Miękki pędzel", Kind.DAB, 40f, 1f, spacing = 0.08f, flow = 0.3f, soft = true),
-    AIRBRUSH("airbrush", "Airbrush", "Aerograf", Kind.DAB, 120f, 1f, spacing = 0.06f, flow = 0.06f, soft = true),
-    CALLIGRAPHY("calligraphy", "Calligraphy", "Kaligrafia", Kind.NIB, 20f, 1f);
+    PEN("pen", "Pen", Kind.LINE, 8f, 1f),
+    PENCIL("pencil", "Pencil", Kind.DAB, 5f, 0.9f, spacing = 0.18f, flow = 0.55f, grain = true),
+    MARKER("marker", "Marker", Kind.LINE, 30f, 0.5f),
+    SOFT("soft", "Soft brush", Kind.DAB, 40f, 1f, spacing = 0.08f, flow = 0.3f, soft = true),
+    AIRBRUSH("airbrush", "Airbrush", Kind.DAB, 120f, 1f, spacing = 0.06f, flow = 0.06f, soft = true),
+    CALLIGRAPHY("calligraphy", "Calligraphy", Kind.NIB, 20f, 1f);
 
     companion object { fun of(id: String?) = entries.firstOrNull { it.id == id } ?: PEN }
 }

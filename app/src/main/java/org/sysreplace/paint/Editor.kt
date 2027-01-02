@@ -121,7 +121,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.sysreplace.common.SRSettings
-import org.sysreplace.common.tr
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -160,14 +159,14 @@ fun Editor(p: Painting, onExit: () -> Unit) {
 
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        if (p.layers.size >= p.maxLayers) { toast(ctx, "No room for more layers", "Brak miejsca na kolejne warstwy"); return@rememberLauncherForActivityResult }
+        if (p.layers.size >= p.maxLayers) { toast(ctx, "No room for more layers"); return@rememberLauncherForActivityResult }
         st.busy = true
         Works.io.execute {
             val bmp = Works.importImage(ctx, uri, p.w, p.h)
             view.post {
                 st.busy = false
-                if (bmp == null) toast(ctx, "Couldn't open the picture", "Nie udało się otworzyć obrazu")
-                else p.addLayer(Layer(p.newId(), LayerProps(p.nextName(!isPl())), bmp))
+                if (bmp == null) toast(ctx, "Couldn't open the picture")
+                else p.addLayer(Layer(p.newId(), LayerProps(p.nextName()), bmp))
             }
         }
     }
@@ -176,12 +175,11 @@ fun Editor(p: Painting, onExit: () -> Unit) {
         st.busy = true
         Works.export(ctx, p, transparent) { ok ->
             st.busy = false
-            toast(ctx, if (ok) "Saved to Pictures/Paint" else "Couldn't save the picture",
-                if (ok) "Zapisano w Obrazy/Paint" else "Nie udało się zapisać obrazu")
+            toast(ctx, if (ok) "Saved to Pictures/Paint" else "Couldn't save the picture")
         }
     }
     val askStorage = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) doExport(exportTransparent) else toast(ctx, "Saving needs the storage permission", "Zapis wymaga dostępu do pamięci")
+        if (ok) doExport(exportTransparent) else toast(ctx, "Saving needs the storage permission")
     }
     val export = { transparent: Boolean ->
         exportTransparent = transparent
@@ -244,19 +242,16 @@ fun Editor(p: Painting, onExit: () -> Unit) {
 
     if (confirmClear) AlertDialog(
         onDismissRequest = { confirmClear = false },
-        title = { Text(tr("Clear the layer?", "Wyczyścić warstwę?")) },
-        text = { Text(tr("Everything on \"${p.layer.props.name}\" is removed. Undo brings it back.",
-            "Wszystko na „${p.layer.props.name}” zostanie usunięte. Cofnij to przywraca.")) },
-        confirmButton = { TextButton({ confirmClear = false; p.clearLayer() }) { Text(tr("Clear", "Wyczyść")) } },
-        dismissButton = { TextButton({ confirmClear = false }) { Text(tr("Cancel", "Anuluj")) } },
+        title = { Text("Clear the layer?") },
+        text = { Text("Everything on \"${p.layer.props.name}\" is removed. Undo brings it back.") },
+        confirmButton = { TextButton({ confirmClear = false; p.clearLayer() }) { Text("Clear") } },
+        dismissButton = { TextButton({ confirmClear = false }) { Text("Cancel") } },
     )
 }
 
-fun isPl() = java.util.Locale.getDefault().language == "pl"
-fun toast(ctx: android.content.Context, en: String, pl: String) = Toast.makeText(ctx, if (isPl()) pl else en, Toast.LENGTH_SHORT).show()
+fun toast(ctx: android.content.Context, text: String) = Toast.makeText(ctx, text, Toast.LENGTH_SHORT).show()
 
 @Composable
-private fun t(en: String, pl: String) = tr(en, pl)
 
 private fun toolIcon(t: Tool): ImageVector = when (t) {
     Tool.BRUSH -> Icons.Outlined.Brush
@@ -273,20 +268,20 @@ private fun BottomBar(p: Painting, st: EditorState, open: Panel?, modifier: Modi
     Surface(modifier.fillMaxWidth(), tonalElevation = 2.dp, shadowElevation = 6.dp) {
         Row(Modifier.navigationBarsPadding().height(BAR).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically) {
-            BarButton(toolIcon(st.tool), t("Tool: ", "Narzędzie: ") + t(st.tool.en, st.tool.pl), open == Panel.TOOLS) { onPanel(Panel.TOOLS) }
+            BarButton(toolIcon(st.tool), "Tool: " + st.tool.label, open == Panel.TOOLS) { onPanel(Panel.TOOLS) }
             // The brush, with its size.
-            BarSlot(t("Brush", "Pędzel"), open == Panel.BRUSH, { onPanel(Panel.BRUSH) }) {
+            BarSlot("Brush", open == Panel.BRUSH, { onPanel(Panel.BRUSH) }) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Draw, null)
                     Text(sizeText(st.size), fontSize = 9.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.align(Alignment.BottomEnd).offset(x = 10.dp, y = 8.dp))
                 }
             }
-            BarSlot(t("Color", "Kolor"), open == Panel.COLOR, { onPanel(Panel.COLOR) }) {
+            BarSlot("Color", open == Panel.COLOR, { onPanel(Panel.COLOR) }) {
                 Box(Modifier.size(28.dp).clip(CircleShape).background(Color(st.color))
                     .border(2.dp, MaterialTheme.colorScheme.outline, CircleShape))
             }
-            BarSlot(t("Layers", "Warstwy"), open == Panel.LAYERS, { onPanel(Panel.LAYERS) }) {
+            BarSlot("Layers", open == Panel.LAYERS, { onPanel(Panel.LAYERS) }) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Layers, null)
                     val n = if (p.version >= 0) p.current + 1 else 0
@@ -294,9 +289,9 @@ private fun BottomBar(p: Painting, st: EditorState, open: Panel?, modifier: Modi
                         modifier = Modifier.align(Alignment.BottomEnd).offset(x = 8.dp, y = 8.dp))
                 }
             }
-            IconButton({ p.undo() }, enabled = p.canUndo) { Icon(Icons.AutoMirrored.Outlined.Undo, t("Undo", "Cofnij")) }
-            IconButton({ p.redo() }, enabled = p.canRedo) { Icon(Icons.AutoMirrored.Outlined.Redo, t("Redo", "Ponów")) }
-            BarButton(Icons.Outlined.Menu, t("Menu", "Menu"), open == Panel.MENU) { onPanel(Panel.MENU) }
+            IconButton({ p.undo() }, enabled = p.canUndo) { Icon(Icons.AutoMirrored.Outlined.Undo, "Undo") }
+            IconButton({ p.redo() }, enabled = p.canRedo) { Icon(Icons.AutoMirrored.Outlined.Redo, "Redo") }
+            BarButton(Icons.Outlined.Menu, "Menu", open == Panel.MENU) { onPanel(Panel.MENU) }
         }
     }
 }
@@ -322,20 +317,20 @@ private fun ToolOptions(st: EditorState, viewMoved: Boolean, onFit: () -> Unit, 
         Row(Modifier.statusBarsPadding().height(44.dp).fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             when (st.tool) {
                 Tool.BRUSH, Tool.ERASER -> {
-                    Text(t("Stabilizer", "Stabilizator"), style = MaterialTheme.typography.labelLarge)
+                    Text("Stabilizer", style = MaterialTheme.typography.labelLarge)
                     Slider(st.stabilizer.toFloat(), { st.changeStabilizer(Math.round(it)) }, Modifier.weight(1f).padding(horizontal = 8.dp),
                         valueRange = 0f..10f)
                     Text("${st.stabilizer}", Modifier.width(20.dp), style = MaterialTheme.typography.labelLarge)
                 }
                 Tool.FILL -> {
-                    Text(t("Tolerance", "Tolerancja"), style = MaterialTheme.typography.labelLarge)
+                    Text("Tolerance", style = MaterialTheme.typography.labelLarge)
                     Slider(st.tolerance.toFloat(), { st.changeTolerance(it.toInt()) }, Modifier.weight(1f).padding(horizontal = 6.dp), valueRange = 0f..128f)
-                    FilterChip(st.fillAll, { st.changeFillAll(!st.fillAll) }, { Text(t("All layers", "Wszystkie warstwy"), fontSize = 12.sp) })
+                    FilterChip(st.fillAll, { st.changeFillAll(!st.fillAll) }, { Text("All layers", fontSize = 12.sp) })
                 }
-                Tool.MOVE -> Text(t("Drag to move the layer", "Przeciągnij, aby przesunąć warstwę"), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                Tool.PICK -> Text(t("Touch the picture to pick a color", "Dotknij obrazu, aby pobrać kolor"), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                Tool.MOVE -> Text("Drag to move the layer", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                Tool.PICK -> Text("Touch the picture to pick a color", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
             }
-            if (viewMoved) IconButton(onFit) { Icon(Icons.Outlined.FitScreen, t("Fit to screen", "Dopasuj do ekranu")) }
+            if (viewMoved) IconButton(onFit) { Icon(Icons.Outlined.FitScreen, "Fit to screen") }
         }
     }
 }
@@ -358,7 +353,7 @@ private fun SideSliders(st: EditorState, modifier: Modifier) {
                 VerticalSlider(sizeToPos(st.size), { st.size = (Math.round(posToSize(it) * 10) / 10f).coerceAtLeast(0.5f) }, Modifier.height(170.dp))
             }
             IconButton({ if (st.tool != Tool.PICK) { st.pickReturn = st.tool; st.tool = Tool.PICK } }) {
-                Icon(Icons.Outlined.Colorize, t("Eyedropper", "Pipeta"))
+                Icon(Icons.Outlined.Colorize, "Eyedropper")
             }
             VerticalSlider(st.opacity, { st.opacity = (Math.round(it * 100) / 100f).coerceIn(0.01f, 1f) }, Modifier.height(130.dp))
             Text("${Math.round(st.opacity * 100)}%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
@@ -402,7 +397,7 @@ private fun PanelTitle(text: String, trailing: @Composable () -> Unit = {}) {
 @Composable
 private fun ToolsPanel(st: EditorState, onDone: () -> Unit) {
     Column(Modifier.padding(bottom = 12.dp)) {
-        PanelTitle(t("Tools", "Narzędzia"))
+        PanelTitle("Tools")
         FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Tool.entries.forEach { tool ->
                 val sel = st.tool == tool
@@ -412,7 +407,7 @@ private fun ToolsPanel(st: EditorState, onDone: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(toolIcon(tool), null)
                     Spacer(Modifier.height(6.dp))
-                    Text(t(tool.en, tool.pl), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                    Text(tool.label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -425,14 +420,14 @@ private fun BrushPanel(st: EditorState, onDone: () -> Unit) {
     val previews = remember(ink) { BrushType.entries.associateWith { preview(it, ink.toArgbInt()) } }
     val erasing = st.tool == Tool.ERASER
     Column(Modifier.padding(bottom = 8.dp)) {
-        PanelTitle(if (erasing) t("Eraser shape", "Kształt gumki") else t("Brushes", "Pędzle"))
+        PanelTitle(if (erasing) "Eraser shape" else "Brushes")
         LazyColumn {
             items(BrushType.entries) { b ->
                 val sel = st.active == b
                 Row(Modifier.fillMaxWidth().clickable { st.pick(b); onDone() }
                     .background(if (sel) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(t(b.en, b.pl), Modifier.width(120.dp), style = MaterialTheme.typography.bodyLarge)
+                    Text(b.label, Modifier.width(120.dp), style = MaterialTheme.typography.bodyLarge)
                     Image(previews.getValue(b).asImageBitmap(), null, Modifier.weight(1f).height(44.dp), contentScale = ContentScale.Fit)
                 }
             }
@@ -474,7 +469,7 @@ private fun ColorPanel(st: EditorState) {
     fun set(h: Float, s: Float, v: Float, keep: Boolean = false) { hue = h; st.useColor(AColor.HSVToColor(floatArrayOf(h, s, v)), remember = keep) }
     var hex by remember(st.color) { mutableStateOf("%06X".format(st.color and 0xFFFFFF)) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-        PanelTitle(t("Color", "Kolor")) {
+        PanelTitle("Color") {
             OutlinedTextField(hex, { v ->
                 hex = v.uppercase().filter { it in "0123456789ABCDEF" }.take(6)
                 if (hex.length == 6) st.useColor(hex.toLong(16).toInt())
@@ -513,12 +508,12 @@ private fun ColorPanel(st: EditorState) {
             }
         }
         if (st.recent.isNotEmpty()) {
-            Text(t("Recent", "Ostatnie"), Modifier.padding(start = 20.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.labelLarge)
+            Text("Recent", Modifier.padding(start = 20.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.labelLarge)
             FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 st.recent.forEach { Swatch(it, it == st.color) { st.useColor(it) } }
             }
         }
-        Text(t("Colors", "Kolory"), Modifier.padding(start = 20.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.labelLarge)
+        Text("Colors", Modifier.padding(start = 20.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.labelLarge)
         FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             PALETTE.forEach { Swatch(it, it == st.color) { st.useColor(it) } }
         }
@@ -544,16 +539,15 @@ private fun LayersPanel(p: Painting, st: EditorState, onImage: () -> Unit) {
     var blendMenu by remember { mutableStateOf(false) }
     var dragFrom by remember { mutableStateOf<LayerProps?>(null) }
     val full = p.layers.size >= p.maxLayers
-    val en = !isPl()
     Column {
-        PanelTitle(t("Layers", "Warstwy") + "  ${p.layers.size}") {
-            IconButton({ if (full) toast(ctx, "No room for more layers", "Brak miejsca na kolejne warstwy") else p.addLayer(p.blankLayer(p.nextName(en))) }) {
-                Icon(Icons.Outlined.Add, t("New layer", "Nowa warstwa"))
+        PanelTitle("Layers" + "  ${p.layers.size}") {
+            IconButton({ if (full) toast(ctx, "No room for more layers") else p.addLayer(p.blankLayer(p.nextName())) }) {
+                Icon(Icons.Outlined.Add, "New layer")
             }
-            IconButton({ if (full) toast(ctx, "No room for more layers", "Brak miejsca na kolejne warstwy") else onImage() }) { Icon(Icons.Outlined.Image, t("Add a picture", "Dodaj obraz")) }
-            IconButton({ if (full) toast(ctx, "No room for more layers", "Brak miejsca na kolejne warstwy") else p.duplicateLayer() }) { Icon(Icons.Outlined.ContentCopy, t("Duplicate", "Powiel")) }
-            IconButton({ p.mergeDown() }, enabled = p.current > 0) { Icon(Icons.Outlined.CallMerge, t("Merge down", "Scal w dół")) }
-            IconButton({ p.removeLayer() }, enabled = p.layers.size > 1) { Icon(Icons.Outlined.Delete, t("Delete layer", "Usuń warstwę")) }
+            IconButton({ if (full) toast(ctx, "No room for more layers") else onImage() }) { Icon(Icons.Outlined.Image, "Add a picture") }
+            IconButton({ if (full) toast(ctx, "No room for more layers") else p.duplicateLayer() }) { Icon(Icons.Outlined.ContentCopy, "Duplicate") }
+            IconButton({ p.mergeDown() }, enabled = p.current > 0) { Icon(Icons.Outlined.CallMerge, "Merge down") }
+            IconButton({ p.removeLayer() }, enabled = p.layers.size > 1) { Icon(Icons.Outlined.Delete, "Delete layer") }
         }
         LazyColumn(Modifier.weight(1f, fill = false)) {
             items(p.layers.asReversed().toList(), key = { it.id }) { l ->
@@ -565,40 +559,40 @@ private fun LayersPanel(p: Painting, st: EditorState, onImage: () -> Unit) {
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         // Tapping the selected layer again renames it.
                         Text(l.props.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-                        Text("${Math.round(l.props.opacity * 100)}% · ${t(l.props.blend.en, l.props.blend.pl)}" +
-                            if (l.props.lockAlpha) " · " + t("locked", "zablokowana") else "",
+                        Text("${Math.round(l.props.opacity * 100)}% · ${l.props.blend.label}" +
+                            if (l.props.lockAlpha) " · " + "locked" else "",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton({ p.setProps(l.props.copy(visible = !l.props.visible), l) }) {
-                        Icon(if (l.props.visible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff, t("Show or hide", "Pokaż lub ukryj"))
+                        Icon(if (l.props.visible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff, "Show or hide")
                     }
                 }
             }
         }
         // The paper under all layers.
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(t("Paper", "Papier"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            FilterChip(p.paper == AColor.WHITE, { p.changePaper(AColor.WHITE) }, { Text(t("White", "Biały")) })
+            Text("Paper", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            FilterChip(p.paper == AColor.WHITE, { p.changePaper(AColor.WHITE) }, { Text("White") })
             Spacer(Modifier.width(6.dp))
-            FilterChip(p.paper == 0, { p.changePaper(0) }, { Text(t("None", "Brak")) })
+            FilterChip(p.paper == 0, { p.changePaper(0) }, { Text("None") })
             Spacer(Modifier.width(6.dp))
-            FilterChip(p.paper != 0 && p.paper != AColor.WHITE, { p.changePaper(st.color) }, { Text(t("Color", "Kolor")) })
+            FilterChip(p.paper != 0 && p.paper != AColor.WHITE, { p.changePaper(st.color) }, { Text("Color") })
         }
         HorizontalDivider()
         // The current layer's settings.
         val l = p.layer
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ p.moveLayer(p.current + 1) }, enabled = p.current < p.layers.lastIndex) { Icon(Icons.Outlined.ArrowUpward, t("Move up", "W górę")) }
-            IconButton({ p.moveLayer(p.current - 1) }, enabled = p.current > 0) { Icon(Icons.Outlined.ArrowDownward, t("Move down", "W dół")) }
+            IconButton({ p.moveLayer(p.current + 1) }, enabled = p.current < p.layers.lastIndex) { Icon(Icons.Outlined.ArrowUpward, "Move up") }
+            IconButton({ p.moveLayer(p.current - 1) }, enabled = p.current > 0) { Icon(Icons.Outlined.ArrowDownward, "Move down") }
             IconButton({ p.setProps(l.props.copy(lockAlpha = !l.props.lockAlpha)) }) {
-                Icon(if (l.props.lockAlpha) Icons.Outlined.Lock else Icons.Outlined.LockOpen, t("Lock transparency", "Zablokuj przezroczystość"),
+                Icon(if (l.props.lockAlpha) Icons.Outlined.Lock else Icons.Outlined.LockOpen, "Lock transparency",
                     tint = if (l.props.lockAlpha) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box {
-                TextButton({ blendMenu = true }) { Text(t(l.props.blend.en, l.props.blend.pl)) }
+                TextButton({ blendMenu = true }) { Text(l.props.blend.label) }
                 DropdownMenu(blendMenu, { blendMenu = false }) {
                     Blend.entries.forEach { b ->
-                        DropdownMenuItem({ Text(t(b.en, b.pl)) }, { blendMenu = false; p.setProps(l.props.copy(blend = b)) })
+                        DropdownMenuItem({ Text(b.label) }, { blendMenu = false; p.setProps(l.props.copy(blend = b)) })
                     }
                 }
             }
@@ -615,10 +609,10 @@ private fun LayersPanel(p: Painting, st: EditorState, onImage: () -> Unit) {
         var name by remember(l) { mutableStateOf(l.props.name) }
         AlertDialog(
             onDismissRequest = { rename = null },
-            title = { Text(t("Layer name", "Nazwa warstwy")) },
+            title = { Text("Layer name") },
             text = { OutlinedTextField(name, { name = it.take(40) }, singleLine = true) },
             confirmButton = { TextButton({ if (name.isNotBlank()) p.setProps(l.props.copy(name = name.trim()), l); rename = null }) { Text("OK") } },
-            dismissButton = { TextButton({ rename = null }) { Text(t("Cancel", "Anuluj")) } },
+            dismissButton = { TextButton({ rename = null }) { Text("Cancel") } },
         )
     }
 }
@@ -643,14 +637,14 @@ private fun LayerThumb(p: Painting, l: Layer, version: Int) {
 @Composable
 private fun MenuPanel(onExport: (Boolean) -> Unit, onFit: () -> Unit, onFlip: () -> Unit, onClear: () -> Unit, onImage: () -> Unit, onExit: () -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
-        PanelTitle(t("Menu", "Menu"))
-        MenuRow(Icons.Outlined.SaveAlt, t("Save as a picture", "Zapisz jako obraz"), t("PNG in Pictures/Paint", "PNG w Obrazy/Paint")) { onExport(false) }
-        MenuRow(Icons.Outlined.SaveAlt, t("Save as a picture, transparent", "Zapisz jako obraz, przezroczysty"), t("Without the paper", "Bez papieru")) { onExport(true) }
-        MenuRow(Icons.Outlined.Image, t("Add a picture as a layer", "Dodaj obraz jako warstwę"), null, onImage)
-        MenuRow(Icons.Outlined.FitScreen, t("Fit to screen", "Dopasuj do ekranu"), null, onFit)
-        MenuRow(Icons.Outlined.Flip, t("Mirror the view", "Odbij widok"), t("Only on screen, to check the drawing", "Tylko na ekranie, do sprawdzenia rysunku"), onFlip)
-        MenuRow(Icons.Outlined.LayersClear, t("Clear the layer", "Wyczyść warstwę"), null, onClear)
-        MenuRow(Icons.AutoMirrored.Outlined.ArrowBack, t("Back to my drawings", "Wróć do rysunków"), t("Saved automatically", "Zapisywane automatycznie"), onExit)
+        PanelTitle("Menu")
+        MenuRow(Icons.Outlined.SaveAlt, "Save as a picture", "PNG in Pictures/Paint") { onExport(false) }
+        MenuRow(Icons.Outlined.SaveAlt, "Save as a picture, transparent", "Without the paper") { onExport(true) }
+        MenuRow(Icons.Outlined.Image, "Add a picture as a layer", null, onImage)
+        MenuRow(Icons.Outlined.FitScreen, "Fit to screen", null, onFit)
+        MenuRow(Icons.Outlined.Flip, "Mirror the view", "Only on screen, to check the drawing", onFlip)
+        MenuRow(Icons.Outlined.LayersClear, "Clear the layer", null, onClear)
+        MenuRow(Icons.AutoMirrored.Outlined.ArrowBack, "Back to my drawings", "Saved automatically", onExit)
     }
 }
 

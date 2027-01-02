@@ -260,7 +260,7 @@ class CanvasView(ctx: Context, val painting: Painting, private val st: EditorSta
         when (val tool = toolFor(e)) {
             Tool.BRUSH, Tool.ERASER -> {
                 val l = painting.layer
-                if (!l.props.visible) { ignoring = true; toast("This layer is hidden", "Ta warstwa jest ukryta"); return }
+                if (!l.props.visible) { ignoring = true; toast("This layer is hidden"); return }
                 strokeTool = tool
                 val brush = if (tool == Tool.ERASER) st.eraser else st.brush
                 val size = if (tool == st.tool) st.size else brush.size
@@ -368,7 +368,7 @@ class CanvasView(ctx: Context, val painting: Painting, private val st: EditorSta
         val p = painting
         if (x !in 0 until p.w || y !in 0 until p.h) return
         val l = p.layer
-        if (!l.props.visible) { toast("This layer is hidden", "Ta warstwa jest ukryta"); return }
+        if (!l.props.visible) { toast("This layer is hidden"); return }
         st.busy = true
         val all = st.fillAll
         val list = p.layers.toList()
@@ -396,6 +396,5 @@ class CanvasView(ctx: Context, val painting: Painting, private val st: EditorSta
         }
     }
 
-    private fun toast(en: String, pl: String) =
-        Toast.makeText(context, if (java.util.Locale.getDefault().language == "pl") pl else en, Toast.LENGTH_SHORT).show()
+    private fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 }

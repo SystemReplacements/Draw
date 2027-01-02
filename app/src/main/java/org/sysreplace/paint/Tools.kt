@@ -10,12 +10,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.sysreplace.common.SRSettings
 
-enum class Tool(val en: String, val pl: String) {
-    BRUSH("Brush", "Pędzel"),
-    ERASER("Eraser", "Gumka"),
-    FILL("Fill", "Wypełnienie"),
-    MOVE("Move layer", "Przesuń warstwę"),
-    PICK("Eyedropper", "Pipeta"),
+enum class Tool(val label: String) {
+    BRUSH("Brush"),
+    ERASER("Eraser"),
+    FILL("Fill"),
+    MOVE("Move layer"),
+    PICK("Eyedropper"),
 }
 
 /**
